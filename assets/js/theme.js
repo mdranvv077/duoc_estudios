@@ -4,6 +4,8 @@
   const source = document.currentScript.src;
   const cookiePath = new URL('../../', source).pathname;
   const cookieName = 'dgnv_site_theme';
+  const sharedKey = 'orbita-theme';
+  const onOrbita = cookiePath === '/duoc_estudios/' && location.pathname.startsWith(cookiePath);
   const noticeCookieName = 'dgnv_theme_notice_hidden';
   const modes = ['dark', 'light', 'device'];
   const media = matchMedia('(prefers-color-scheme: light)');
@@ -12,7 +14,23 @@
     try { const value = document.cookie.split(';').map(c => c.trim()).find(c => c.startsWith(`${cookieName}=`))?.split('=')[1]; return modes.includes(value) ? value : 'device'; }
     catch { return 'device'; }
   };
-  let mode = read(), transitionTimer, promptTimer, picker, suggestion;
+  const currentUrl = new URL(location.href);
+  const receivedMode = onOrbita ? currentUrl.searchParams.get('orbita-theme') : null;
+  if (modes.includes(receivedMode)) {
+    try { localStorage.setItem(sharedKey, receivedMode); } catch {}
+    currentUrl.searchParams.delete('orbita-theme');
+    history.replaceState(history.state, '', currentUrl);
+  }
+  function readMode() {
+    if (onOrbita) {
+      try {
+        const shared = localStorage.getItem(sharedKey);
+        return modes.includes(shared) ? shared : modes.includes(receivedMode) ? receivedMode : 'light';
+      } catch {}
+    }
+    return read();
+  }
+  let mode = readMode(), transitionTimer, promptTimer, picker, suggestion;
   const labels = { dark: 'Oscuro', light: 'Claro', device: 'Dispositivo' };
   function apply(animate = false) {
     const theme = mode === 'device' ? deviceTheme() : mode;
@@ -42,9 +60,13 @@
     catch { return false; }
   }
   let channel;
-  try { channel = new BroadcastChannel('dgnv-site-theme'); channel.onmessage = () => { mode = read(); apply(true); }; } catch {}
+  try { channel = new BroadcastChannel('dgnv-site-theme'); channel.onmessage = () => { mode = readMode(); apply(true); }; } catch {}
   function select(value) {
-    mode = value; save(); apply(true); rememberMismatch();
+    mode = value; save();
+    if (onOrbita) {
+      try { localStorage.setItem(sharedKey, mode); } catch {}
+    }
+    apply(true); rememberMismatch();
     channel?.postMessage('changed');
   }
   apply();
@@ -94,6 +116,15 @@
     apply(); schedulePrompt();
   }
   media.addEventListener('change', () => { if (mode === 'device') apply(true); schedulePrompt(); });
-  window.addEventListener('focus', () => { mode = read(); apply(true); schedulePrompt(); });
+  window.addEventListener('focus', () => { mode = readMode(); apply(true); schedulePrompt(); });
+  if (onOrbita) {
+    window.addEventListener('storage', event => {
+      if (event.key !== sharedKey && event.key !== null) return;
+      mode = readMode(); apply(true); schedulePrompt();
+    });
+    window.addEventListener('pageshow', event => {
+      if (event.persisted) { mode = readMode(); apply(true); schedulePrompt(); }
+    });
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
