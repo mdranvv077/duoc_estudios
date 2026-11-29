@@ -1,71 +1,11 @@
 <!doctype html>
-<html lang="es" data-theme="light">
+<html lang="es">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="DGNV Studios se trasladó a una nueva dirección.">
+  <meta http-equiv="refresh" content="0; url=index.html">
   <title>DGNV Studios · Nueva dirección</title>
-  <link rel="icon" href="img/favicon.png">
-  <script>
-    (() => {
-      const device = matchMedia("(prefers-color-scheme: dark)");
-      const apply = () => {
-        const preference = document.cookie.split(";").map(cookie => cookie.trim())
-          .find(cookie => cookie.startsWith("dgnv_site_theme="))?.split("=")[1];
-        document.documentElement.dataset.theme =
-          preference === "light" || preference === "dark" ? preference : device.matches ? "dark" : "light";
-      };
-      apply();
-      device.addEventListener("change", apply);
-      addEventListener("pageshow", apply);
-    })();
-  </script>
-  <style>
-    :root {
-      color-scheme:light;
-      --paper:#f4f5f8; --ink:#20202c; --muted:#626473; --line:#d7d9e0;
-      --surface:#f9f8fc; --accent:#b71f4d; --halo:#e6e3f5;
-    }
-    [data-theme="dark"] {
-      color-scheme:dark;
-      --paper:#171823; --ink:#f4f3f7; --muted:#b7b7c6; --line:#353644;
-      --surface:#242432; --accent:#ff739d; --halo:#35324b;
-    }
-    * { box-sizing:border-box; }
-    body {
-      margin:0; min-height:100vh; min-height:100svh; display:grid; place-items:center;
-      padding:24px; background:radial-gradient(ellipse at 50% 0%,var(--halo),transparent 55%),var(--paper);
-      color:var(--ink); font:16px/1.6 "Segoe UI",system-ui,sans-serif;
-    }
-    main {
-      width:min(100%,480px); padding:clamp(26px,7vw,48px) 0;
-      border-block:1px solid var(--line);
-    }
-    .brand { display:flex; align-items:center; gap:12px; margin:0 0 27px; color:var(--muted); font-size:.72rem; font-weight:650; letter-spacing:.15em; text-transform:uppercase; }
-    .planet {
-      display:grid; place-items:center; position:relative; width:34px; height:34px;
-      border:1.7px solid currentColor; border-radius:50%; transform:rotate(-28deg);
-    }
-    .planet::before { content:""; position:absolute; width:21px; height:10px; border:1px solid currentColor; border-radius:50%; }
-    .planet::after { content:""; width:8px; height:8px; border-radius:50%; background:var(--accent); }
-    h1 { margin:0; font-size:clamp(2rem,7vw,3.25rem); line-height:1.08; letter-spacing:-.06em; }
-    p { max-width:35ch; margin:14px 0 25px; color:var(--muted); }
-    .destination {
-      display:inline-flex; min-height:44px; align-items:center; padding:9px 17px;
-      border:1px solid var(--line); border-radius:9px; color:var(--ink); background:var(--surface);
-      font-weight:650; text-decoration:none; transition:border-color .2s,color .2s;
-    }
-    .destination:hover { color:var(--accent); border-color:var(--accent); }
-    .destination:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
-    @media(prefers-reduced-motion:reduce) { .destination { transition:none; } }
-  </style>
 </head>
 <body>
-  <main aria-labelledby="title">
-    <div class="brand"><span class="planet" aria-hidden="true"></span>DGNV Studios</div>
-    <h1 id="title">Nueva dirección.</h1>
-    <p>Las guías y herramientas de DGNV Studios ahora están en Órbita.</p>
-    <a class="destination" href="https://orbita.story-chroma.ts.net/duoc_estudios/">Ir a DGNV Studios</a>
-  </main>
+  <a href="index.html">Ver el aviso de migración</a>
 </body>
 </html>

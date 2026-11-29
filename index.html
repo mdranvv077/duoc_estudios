@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="DGNV Studios se trasladó a una nueva dirección.">
+  <title>DGNV Studios · Nueva dirección</title>
+  <link rel="icon" href="img/favicon.png">
+  <script>
+    (() => {
+      const device = matchMedia("(prefers-color-scheme: dark)");
+      const apply = () => {
+        const preference = document.cookie.split(";").map(cookie => cookie.trim())
+          .find(cookie => cookie.startsWith("dgnv_site_theme="))?.split("=")[1];
+        document.documentElement.dataset.theme =
+          preference === "light" || preference === "dark" ? preference : device.matches ? "dark" : "light";
+      };
+      apply();
+      device.addEventListener("change", apply);
+      addEventListener("pageshow", apply);
+    })();
+  </script>
+  <style>
+    @font-face {
+      font-family: Poppins;
+      src: url("assets/fonts/poppins-bold.woff") format("woff");
+      font-weight: 700;
+      font-display: swap;
+    }
+
+    :root {
+      color-scheme: light;
+      --paper: #f4f5f8;
+      --ink: #20202c;
+      --muted: #595968;
+      --accent: #ac2955;
+      --haze: #dddcef;
+      --rim: #fff6fb;
+      --lit: #e0dcec;
+      --shade: #9391ab;
+      --edge: #646578;
+      --ring: #706b86;
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --paper: #171823;
+      --ink: #f4f3f7;
+      --muted: #b7b7c6;
+      --accent: #ff8aaf;
+      --haze: #302d43;
+      --rim: #f6e2ee;
+      --lit: #8f859d;
+      --shade: #3a394b;
+      --edge: #20202c;
+      --ring: #b7a9c5;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      padding: 2rem 1.25rem;
+      background: var(--paper);
+      color: var(--ink);
+      font: 700 1rem/1.55 Poppins, "Segoe UI", system-ui, sans-serif;
+      text-align: center;
+    }
+
+    main {
+      width: min(100%, 46rem);
+      display: grid;
+      justify-items: center;
+      isolation: isolate;
+    }
+
+    .planet {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 8.75rem;
+      height: 5.25rem;
+      margin-bottom: clamp(1.5rem, 4vh, 2.5rem);
+    }
+
+    .planet::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      width: min(27rem, 88vw);
+      height: 18rem;
+      background: radial-gradient(ellipse, var(--haze), transparent 69%);
+      pointer-events: none;
+    }
+
+    .globe {
+      width: 4.65rem;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: radial-gradient(circle at 29% 18%, var(--rim), var(--lit) 23%, var(--shade) 65%, var(--edge) 90%);
+      box-shadow: inset 0 1px 1px var(--rim);
+    }
+
+    .ring {
+      position: absolute;
+      inset: 33% 0;
+      border: 1.5px solid var(--ring);
+      border-radius: 50%;
+      transform: rotate(-19deg);
+    }
+
+    .ring-front { clip-path: inset(50% 0 0); }
+    .globe { position: relative; }
+
+    h1 {
+      margin: 0;
+      font: 700 clamp(2.5rem, 7.5vw, 5rem)/1.1 Poppins, "Segoe UI", system-ui, sans-serif;
+      letter-spacing: -.065em;
+    }
+
+    p {
+      max-width: 44ch;
+      margin: .8rem 0 1.85rem;
+      color: var(--muted);
+      font-size: clamp(1rem, 2vw, 1.125rem);
+      text-wrap: balance;
+    }
+
+    .destination {
+      display: inline-grid;
+      place-items: center;
+      min-height: 46px;
+      padding: .7rem 1.6rem;
+      border-radius: 100vmax;
+      background: var(--ink);
+      color: var(--paper);
+      font: 700 .9rem/1.45 Poppins, "Segoe UI", system-ui, sans-serif;
+      text-decoration: none;
+      transition: background-color .2s;
+    }
+
+    @media (hover: hover) {
+      .destination:hover { background-color: var(--accent); }
+    }
+
+    .destination:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+    @media (prefers-reduced-motion: reduce) { .destination { transition: none; } }
+  </style>
+</head>
+<body>
+  <main aria-labelledby="title">
+    <div class="planet" aria-hidden="true">
+      <span class="ring"></span>
+      <span class="globe"></span>
+      <span class="ring ring-front"></span>
+    </div>
+    <h1 id="title">DGNV Studios</h1>
+    <p>Migramos a una nueva web. Ahora puedes acceder a DGNV Studios desde Órbita.</p>
+    <a class="destination" href="https://orbita.story-chroma.ts.net/">Ir a Órbita</a>
+  </main>
+</body>
+</html>
