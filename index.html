@@ -97,51 +97,9 @@
       pointer-events: none;
     }
 
-    .globe {
-      width: 4.65rem;
-      aspect-ratio: 1;
-      border-radius: 50%;
-      background: radial-gradient(circle at 29% 18%, var(--rim), var(--lit) 23%, var(--shade) 65%, var(--edge) 90%);
-      box-shadow: inset 0 1px 1px var(--rim);
-    }
-
-    .ring {
-      position: absolute;
-      inset: 33% 0;
-      border: 1.5px solid var(--ring);
-      border-radius: 50%;
-      transform: rotate(-19deg);
-    }
-
-    .ring-front { clip-path: inset(50% 0 0); }
-    .globe { position: relative; overflow: hidden; }
-
-    .globe::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border-radius: inherit;
-      background-image:
-        radial-gradient(ellipse 18% 4% at 30% 60%, var(--rim), transparent),
-        radial-gradient(ellipse 27% 5% at 65% 37%, var(--edge), transparent),
-        radial-gradient(ellipse 14% 3% at 83% 70%, var(--edge), transparent);
-      background-size: 200% 100%;
-      opacity: .45;
-      mask-image: linear-gradient(to right, transparent, black 20% 80%, transparent);
-    }
-
-    .planet-model {
-      position: absolute;
-      inset: 0;
-      display: grid;
-      place-items: center;
-    }
-
-    @media (prefers-reduced-motion: no-preference) {
-      .globe::after { animation: spin 48s linear infinite; }
-    }
-
-    @keyframes spin { to { background-position: -200% 0; } }
+    .planet svg { width: 100%; height: 100%; overflow: visible; }
+    .orbit { fill: none; stroke: var(--ring); stroke-width: 1.4; }
+    .belts { fill: none; stroke: var(--rim); opacity: .29; }
 
     h1 {
       margin: 0;
@@ -181,17 +139,88 @@
 <body>
   <main aria-labelledby="title">
     <div class="planet" aria-hidden="true">
-      <span class="planet-model">
-        <span class="ring"></span>
-        <span class="globe"></span>
-        <span class="ring ring-front"></span>
-      </span>
+      <svg viewBox="-72 -43 144 86" focusable="false">
+        <defs>
+          <radialGradient id="surface" cx="29%" cy="18%" r="85%">
+            <stop stop-color="var(--rim)"/>
+            <stop offset=".25" stop-color="var(--lit)"/>
+            <stop offset=".75" stop-color="var(--shade)"/>
+            <stop offset="1" stop-color="var(--edge)"/>
+          </radialGradient>
+        </defs>
+        <ellipse class="orbit" id="orbit-back" rx="68" ry="15" transform="rotate(-19)"/>
+        <circle r="37" fill="url(#surface)"/>
+        <path class="belts"/>
+        <path class="orbit" id="orbit-front" d="M-68 0 A68 15 0 0 0 68 0" transform="rotate(-19)"/>
+      </svg>
     </div>
     <h1 id="title">DGNV Studios</h1>
     <p>Migramos a una nueva web. Ahora puedes acceder a DGNV Studios desde Órbita.</p>
     <a class="destination" href="https://orbita.story-chroma.ts.net/">Ir a Órbita</a>
   </main>
   <script>
+    (() => {
+      const back = document.querySelector("#orbit-back");
+      const front = document.querySelector("#orbit-front");
+      const belts = document.querySelector(".belts");
+      const motion = matchMedia("(prefers-reduced-motion: reduce)");
+      const turn = 2 * Math.PI;
+      const tilt = .43;
+      const started = performance.now();
+      let frame;
+
+      function draw(now) {
+        const angle = .48 + (motion.matches ? 0 : (now - started) / 48000 * turn);
+        const cos = Math.cos(angle), sin = Math.sin(angle);
+        // Tilt the entire model, then turn it about the vertical world axis.
+        function project(x, y, z) {
+          const tiltedX = x * Math.cos(tilt) + y * Math.sin(tilt);
+          return {
+            x: tiltedX * cos + z * sin,
+            y: -x * Math.sin(tilt) + y * Math.cos(tilt),
+            z: z * cos - tiltedX * sin
+          };
+        }
+        const u = project(68, 0, 0), v = project(0, 0, 68);
+        back.setAttribute("rx", 1);
+        back.setAttribute("ry", 1);
+        back.setAttribute("transform", `matrix(${u.x} ${u.y} ${v.x} ${v.y} 0 0)`);
+        back.setAttribute("vector-effect", "non-scaling-stroke");
+        // The near half starts at the point where the ring crosses z = 0.
+        const start = Math.atan2(-u.z, v.z);
+        const near = [];
+        for (let i = 0; i <= 48; i++) {
+          const t = start + Math.PI * i / 48;
+          const x = u.x * Math.cos(t) + v.x * Math.sin(t);
+          const y = u.y * Math.cos(t) + v.y * Math.sin(t);
+          near.push((i ? "L" : "M") + x.toFixed(2) + " " + y.toFixed(2));
+        }
+        front.removeAttribute("transform");
+        front.setAttribute("d", near.join(" "));
+
+        const lines = [];
+        for (const latitude of [-.38, .22, .34]) {
+          let visible = false;
+          for (let i = 0; i <= 96; i++) {
+            const t = turn * i / 96;
+            const lat = latitude + .045 * Math.sin(2 * t + latitude);
+            const r = 37 * Math.cos(lat);
+            const point = project(r * Math.cos(t), 37 * Math.sin(lat), r * Math.sin(t));
+            if (point.z >= 0) lines.push((visible ? "L" : "M") + point.x.toFixed(2) + " " + point.y.toFixed(2));
+            visible = point.z >= 0;
+          }
+        }
+        belts.setAttribute("d", lines.join(" "));
+        if (!motion.matches) frame = requestAnimationFrame(draw);
+      }
+      function restart() {
+        cancelAnimationFrame(frame);
+        draw(performance.now());
+      }
+      motion.addEventListener("change", restart);
+      restart();
+    })();
+
     const destination = document.querySelector(".destination");
     const notice = document.querySelector("main");
     let fade;
