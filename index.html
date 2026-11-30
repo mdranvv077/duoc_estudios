@@ -116,6 +116,19 @@
     .ring-front { clip-path: inset(50% 0 0); }
     .globe { position: relative; }
 
+    .planet-model {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .planet-model { animation: spin 48s linear infinite; }
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
     h1 {
       margin: 0;
       font: 700 clamp(2.5rem, 7.5vw, 5rem)/1.1 Poppins, "Segoe UI", system-ui, sans-serif;
@@ -154,13 +167,36 @@
 <body>
   <main aria-labelledby="title">
     <div class="planet" aria-hidden="true">
-      <span class="ring"></span>
-      <span class="globe"></span>
-      <span class="ring ring-front"></span>
+      <span class="planet-model">
+        <span class="ring"></span>
+        <span class="globe"></span>
+        <span class="ring ring-front"></span>
+      </span>
     </div>
     <h1 id="title">DGNV Studios</h1>
     <p>Migramos a una nueva web. Ahora puedes acceder a DGNV Studios desde Órbita.</p>
     <a class="destination" href="https://orbita.story-chroma.ts.net/">Ir a Órbita</a>
   </main>
+  <script>
+    const destination = document.querySelector(".destination");
+    const notice = document.querySelector("main");
+    let fade;
+
+    destination.addEventListener("click", event => {
+      if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      if (!notice.animate) return;
+      event.preventDefault();
+      if (fade) return;
+      fade = notice.animate([{ opacity: 1 }, { opacity: 0 }], {
+        duration: 2000, easing: "ease-in-out", fill: "forwards"
+      });
+      fade.finished.then(() => location.assign(destination.href), () => {});
+    });
+
+    addEventListener("pageshow", () => {
+      fade?.cancel();
+      fade = undefined;
+    });
+  </script>
 </body>
 </html>
