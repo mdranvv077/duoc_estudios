@@ -114,7 +114,21 @@
     }
 
     .ring-front { clip-path: inset(50% 0 0); }
-    .globe { position: relative; }
+    .globe { position: relative; overflow: hidden; }
+
+    .globe::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background-image:
+        radial-gradient(ellipse 18% 4% at 30% 60%, var(--rim), transparent),
+        radial-gradient(ellipse 27% 5% at 65% 37%, var(--edge), transparent),
+        radial-gradient(ellipse 14% 3% at 83% 70%, var(--edge), transparent);
+      background-size: 200% 100%;
+      opacity: .45;
+      mask-image: linear-gradient(to right, transparent, black 20% 80%, transparent);
+    }
 
     .planet-model {
       position: absolute;
@@ -124,10 +138,10 @@
     }
 
     @media (prefers-reduced-motion: no-preference) {
-      .planet-model { animation: spin 48s linear infinite; }
+      .globe::after { animation: spin 48s linear infinite; }
     }
 
-    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes spin { to { background-position: -200% 0; } }
 
     h1 {
       margin: 0;
